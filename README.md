@@ -18,6 +18,7 @@ flutter pub add network_simulator
 - Latency, jitter, download/upload bandwidth, packet loss, offline
 - Presets: `normal`, `slow2G`, `slow3G`, `fast3G`, `unstable4G`, `offline`
 - Full-screen debug UI via `NetworkSimulatorLauncherIcon`
+- Floating debug bubble via `NetworkSimulator.wrap` (recommended)
 - App-scoped VPN (only your Flutter app is shaped)
 - Zero effect in release builds by default (`kDebugMode`)
 
@@ -28,8 +29,12 @@ import 'package:network_simulator/network_simulator.dart';
 
 await NetworkSimulator.init();
 
-// AppBar: const NetworkSimulatorLauncherIcon()
-await NetworkSimulator.open(context);
+return MaterialApp(
+  builder: (context, child) {
+    return NetworkSimulator.wrap(child: child ?? const SizedBox.shrink());
+  },
+  home: const HomePage(),
+);
 
 NetworkSimulator.setMode(NetworkMode.slow3G);
 await NetworkSimulator.startTunnel();
@@ -74,7 +79,7 @@ cd example
 flutter run -d android
 ```
 
-Open the simulator from the app-bar wifi icon, start the tunnel (Normal), then hit any HTTP endpoint in the demo. Switch to Slow 3G / Offline to verify shaping.
+Open the floating wifi bubble, start the tunnel (Normal), then try **GET /posts**, **GET /posts/1**, or **POST /posts**. The demo shows status, timing, and a JSON preview under the buttons. Switch to Offline to confirm requests fail within 10 seconds.
 
 ## Known limitations
 

@@ -4,6 +4,7 @@ version: 0.1.0
 homepage: https://github.com/Darkmintis/network_simulator
 repository: https://github.com/Darkmintis/network_simulator
 issue_tracker: https://github.com/Darkmintis/network_simulator/issues
+documentation: https://github.com/Darkmintis/network_simulator/blob/main/doc/ARCHITECTURE.md
 topics:
   - network
   - testing

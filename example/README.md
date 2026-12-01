@@ -1,14 +1,15 @@
 # Example
 
-Demonstrates the Android local-VPN network simulator.
+Demonstrates the Android local-VPN network simulator against JSONPlaceholder.
 
 ```bash
 flutter run -d android
 ```
 
-1. Tap the wifi icon in the app bar to open the simulator.
-2. Tap **Start tunnel** and accept the VPN permission.
-3. Leave **Normal** selected and tap **GET /posts** - the request should succeed.
-4. Switch to **Slow 3G** or **Offline** and retry to verify shaping.
+1. Tap the **floating wifi bubble** (drag it if it covers a button).
+2. Tap **Start tunnel** and accept the VPN permission. Leave **Normal** selected.
+3. Close the panel (or leave it open) and tap **GET /posts**, **GET /posts/1**, or
+   **POST /posts**. JSON should appear below the buttons.
+4. Switch to **Offline** and retry. Requests time out after **10 seconds**.
 
 Android only. This package does not support iOS.
