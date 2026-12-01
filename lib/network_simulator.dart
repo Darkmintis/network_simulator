@@ -5,8 +5,7 @@
 ///
 /// ```dart
 /// await NetworkSimulator.init();
-/// // Add NetworkSimulatorLauncherIcon() to your debug AppBar, then:
-/// await NetworkSimulator.open(context);
+/// // MaterialApp(builder: (c, child) => NetworkSimulator.wrap(child: child!));
 /// await NetworkSimulator.startTunnel();
 /// NetworkSimulator.setMode(NetworkMode.slow3G);
 /// ```

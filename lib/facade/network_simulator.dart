@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../core/controller.dart';
 import '../core/mode.dart';
+import '../ui/network_simulator_overlay.dart';
 import '../ui/network_simulator_screen.dart';
 
 /// Static facade for the local Android VPN network condition simulator.
@@ -25,6 +26,15 @@ class NetworkSimulator {
 
     await _controller.bindPlatformListeners();
     _initialized = true;
+  }
+
+  /// Wraps [child] with a floating debug bubble (debug builds only).
+  ///
+  /// Put this around your app (or in [MaterialApp.builder]) so the simulator
+  /// stays on top of GET/POST screens. Tap the bubble to open the panel.
+  static Widget wrap({required Widget child}) {
+    if (!kDebugMode) return child;
+    return NetworkSimulatorOverlay(controller: _controller, child: child);
   }
 
   /// Opens the full-screen network simulator UI. Back button or pop to close.

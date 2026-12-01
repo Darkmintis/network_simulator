@@ -86,7 +86,7 @@ class _NetworkSimulatorPanelState extends State<NetworkSimulatorPanel> {
       return 'No active traffic';
     }
     if (stats.downloadMbps == 0 && stats.uploadMbps == 0) {
-      return 'Connected — waiting for traffic';
+      return 'Connected - waiting for traffic';
     }
     return stats.summary;
   }
@@ -324,7 +324,7 @@ class _PresetTile extends StatelessWidget {
   String get _subtitle {
     switch (mode) {
       case NetworkMode.normal:
-        return 'Real network speed — no artificial limits';
+        return 'Real network speed - no artificial limits';
       case NetworkMode.slow3G:
         return '~800 ms latency · ~0.5 Mbps';
       case NetworkMode.slow2G:

@@ -39,7 +39,7 @@ void main() {
     expect(find.text('Network Simulator'), findsOneWidget);
     expect(find.text('Start tunnel'), findsOneWidget);
     expect(find.text('Slow 3G'), findsOneWidget);
-    expect(find.text('Real network speed — no artificial limits'), findsOneWidget);
+    expect(find.text('Real network speed - no artificial limits'), findsOneWidget);
   });
 
   testWidgets('simulator screen start tunnel triggers platform', (tester) async {
@@ -55,6 +55,25 @@ void main() {
     expect(platform.startCount, 1);
     expect(controller.status, TunnelStatus.connected);
     expect(find.text('Stop tunnel'), findsOneWidget);
+  });
+
+  testWidgets('floating overlay bubble opens simulator panel', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: NetworkSimulatorOverlay(
+          controller: controller,
+          child: const Scaffold(body: Text('host')),
+        ),
+      ),
+    );
+
+    expect(find.text('host'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.wifi_tethering_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Network Simulator'), findsOneWidget);
+    expect(find.text('Start tunnel'), findsOneWidget);
+    expect(find.text('host'), findsOneWidget);
   });
 
   testWidgets('simulator screen closes with back', (tester) async {

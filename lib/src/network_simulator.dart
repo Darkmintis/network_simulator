@@ -6,5 +6,6 @@ export '../core/tunnel_status.dart';
 export '../facade/network_simulator.dart';
 export '../ui/network_simulator_launcher.dart';
 export '../ui/network_simulator_open_button.dart';
+export '../ui/network_simulator_overlay.dart';
 export '../ui/network_simulator_panel.dart';
 export '../ui/network_simulator_screen.dart';
