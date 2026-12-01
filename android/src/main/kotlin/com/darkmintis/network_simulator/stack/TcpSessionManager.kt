@@ -40,6 +40,7 @@ class TcpSessionManager(
         val serverSeq: Long,
         var clientNextSeq: Long,
         val pendingSegments: ConcurrentLinkedQueue<TcpSegment> = ConcurrentLinkedQueue(),
+        @Volatile var synAckSent: Boolean = false,
     )
 
     private class Session(
@@ -166,12 +167,18 @@ class TcpSessionManager(
     }
 
     private fun handleSyn(key: Key, segment: TcpSegment, packetSize: Int) {
-        handshakes[key]?.let { state ->
-            shapeUpload(packetSize)
-            writeSynAck(key, state)
+        sessions[key]?.let {
             return
         }
-        if (sessions.containsKey(key)) return
+        handshakes[key]?.let { state ->
+            // Retransmitted SYN while connect is in progress: do not spawn
+            // another socket and do not SYN-ACK until the real connect succeeds.
+            if (state.synAckSent) {
+                shapeUpload(packetSize)
+                writeSynAck(key, state)
+            }
+            return
+        }
 
         if (!shaper.admit(TrafficDirection.UPLOAD, packetSize)) {
             stats.onDrop()
@@ -182,17 +189,18 @@ class TcpSessionManager(
         val serverSeq = Random.nextLong(1, 0x7FFFFFFF)
         val clientNextSeq = (segment.sequenceNumber + 1) and 0xFFFFFFFFL
         val state = HandshakeState(serverSeq = serverSeq, clientNextSeq = clientNextSeq)
-        handshakes[key] = state
-        writeSynAck(key, state)
+        if (handshakes.putIfAbsent(key, state) != null) return
 
         executor.execute {
+            var socket: Socket? = null
             try {
-                val socket = Socket()
+                socket = Socket()
+                socket.tcpNoDelay = true
+                socket.keepAlive = true
+                socket.soTimeout = 0
                 if (!protector.protect(socket)) {
                     throw IllegalStateException("Failed to protect TCP socket from VPN loop")
                 }
-                socket.tcpNoDelay = true
-                socket.soTimeout = 0
                 socket.connect(
                     InetSocketAddress(
                         Ipv4Packet.addressToString(key.remoteIp),
@@ -207,16 +215,20 @@ class TcpSessionManager(
                     clientNextSeq = clientNextSeq,
                     serverSeq = (serverSeq + 1) and 0xFFFFFFFFL,
                 )
-                val handshakeState = handshakes[key]
                 sessions[key] = session
-                handshakes.remove(key)
+                writeSynAck(key, state)
+                state.synAckSent = true
+                val handshakeState = handshakes.remove(key)
                 if (handshakeState != null) {
                     flushPending(session, handshakeState)
                 }
                 pumpRemoteToTun(session)
             } catch (_: Exception) {
-                handshakes.remove(key)
-                writeRst(key, state)
+                handshakes.remove(key, state)
+                if (state.synAckSent) {
+                    writeRst(key, state)
+                }
+                runCatching { socket?.close() }
             }
         }
     }

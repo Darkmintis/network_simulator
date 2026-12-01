@@ -8,6 +8,7 @@ import com.darkmintis.network_simulator.shaper.TrafficShaper
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -88,10 +89,13 @@ class UdpSessionManager(
     }
 
     private fun createSession(key: Key): UdpSession {
-        val socket = DatagramSocket()
+        // Bind only after protect() so DNS/UDP cannot loop back into the TUN.
+        val socket = DatagramSocket(null)
+        socket.reuseAddress = true
         if (!protector.protect(socket)) {
             throw IllegalStateException("Failed to protect UDP socket from VPN loop")
         }
+        socket.bind(InetSocketAddress(0))
         val session = UdpSession(socket)
         executor.execute {
             val buffer = ByteArray(65535)

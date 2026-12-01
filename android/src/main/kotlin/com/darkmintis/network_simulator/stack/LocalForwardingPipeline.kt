@@ -57,7 +57,10 @@ class LocalForwardingPipeline(
         val output = FileOutputStream(tunInterface.fileDescriptor)
         val writer: (ByteArray) -> Unit = { packet ->
             synchronized(writeLock) {
-                runCatching { output.write(packet) }
+                runCatching {
+                    output.write(packet)
+                    output.flush()
+                }
             }
         }
 

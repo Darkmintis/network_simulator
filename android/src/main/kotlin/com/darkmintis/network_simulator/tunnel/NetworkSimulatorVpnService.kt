@@ -10,6 +10,7 @@ import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
+import android.system.OsConstants
 import com.darkmintis.network_simulator.config.TunnelConfig
 import com.darkmintis.network_simulator.stack.LocalForwardingPipeline
 import com.darkmintis.network_simulator.stack.SocketProtector
@@ -68,10 +69,14 @@ class NetworkSimulatorVpnService : VpnService() {
             val builder = Builder()
                 .setSession("Network Simulator")
                 .setMtu(MTU)
+                .setBlocking(true)
                 .addAddress(VPN_ADDRESS, 24)
                 .addRoute("0.0.0.0", 0)
                 .addDnsServer("8.8.8.8")
                 .addDnsServer("1.1.1.1")
+                // IPv4-only userspace stack. Let IPv6 use the real network so
+                // HTTPS does not hang on a blackholed AAAA record.
+                .allowFamily(OsConstants.AF_INET6)
 
             try {
                 builder.addAllowedApplication(applicationContext.packageName)
